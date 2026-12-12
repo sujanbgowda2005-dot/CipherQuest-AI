@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-card">
+    <div class="eyebrow">SECURE ACCESS</div>
+    <h2>Welcome Back</h2>
+    <p>Login to your CipherQuest dashboard.</p>
+
+    <form method="POST">
+        <label>Email Address</label>
+        <input type="email" name="email"
+               required placeholder="Enter email address">
+
+        <label>Password</label>
+        <input type="password" name="password"
+               required placeholder="Enter password">
+
+        <button class="btn primary full" type="submit">
+            Login 
+        </button>
+        <div class="forgot-password-row">
+    <a href="{{ url_for('forgot_password') }}"
+       class="forgot-password-link">
+        Forgot Password?
+    </a>
+</div>
+    </form>
+
+    <p>New user?
+        <a href="{{ url_for('register') }}">
+            Create an account
+        </a>
+    </p>
+</div>
+
+
+
+{% endblock %}

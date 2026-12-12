@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+    <div class="eyebrow">CYBERSECURITY LEARNING PLATFORM</div>
+
+    <h1>Decode the Unknown.<br>
+        <span>Conquer the Cipher.</span>
+    </h1>
+
+    <p>
+        Explore cryptography, decode secret messages,
+        investigate hidden patterns and master
+        cybersecurity challenges.
+    </p>
+
+    <div class="actions">
+        <a class="btn primary"
+           href="{{ url_for('register') }}">
+            Start Exploring 
+        </a>
+        <a class="btn secondary"
+           href="{{ url_for('leaderboard') }}">
+            View Leaderboard
+        </a>
+    </div>
+</section>
+
+<section class="feature-grid">
+    <div class="card">
+        <div class="feature-icon">🔐</div>
+        <h3>Cryptography Lab</h3>
+        <p>Encode and decode messages using classical
+           ciphers and text encodings.</p>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🔍</div>
+        <h3>Cipher Intelligence</h3>
+        <p>Explore cipher suggestions and character
+           frequency analysis.</p>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🏆</div>
+        <h3>CTF Challenge Arena</h3>
+        <p>Solve cybersecurity puzzles, collect points
+           and climb the leaderboard.</p>
+    </div>
+</section>
+
+{% endblock %}

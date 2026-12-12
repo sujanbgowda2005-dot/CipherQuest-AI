@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">CYBERSECURITY TRAINING</div>
+    <h1>🧠 Cybersecurity Knowledge Quiz</h1>
+    <p>Test your knowledge with five beginner-friendly questions.</p>
+</div>
+
+<div class="card quiz-container">
+
+    <div id="quiz-section">
+
+        <div class="quiz-progress">
+            <span id="question-number">Question 1 of 5</span>
+            <span id="progress-percent">0%</span>
+        </div>
+
+        <div class="quiz-progress-track">
+            <div id="quiz-progress-bar"></div>
+        </div>
+
+        <h2 id="quiz-question"></h2>
+
+        <div id="quiz-options" class="quiz-options"></div>
+
+        <div class="quiz-actions">
+            <button type="button"
+                    id="previous-btn"
+                    class="btn quiz-secondary">
+                Previous
+            </button>
+
+            <button type="button"
+                    id="next-btn"
+                    class="btn primary">
+                Next Question 
+            </button>
+        </div>
+
+    </div>
+
+    <div id="quiz-result" hidden>
+
+        <div class="quiz-result-heading">
+            <div class="quiz-trophy">🏆</div>
+            <h2>Quiz Completed!</h2>
+            <h1 id="quiz-score"></h1>
+            <p id="quiz-feedback"></p>
+        </div>
+
+        <h3>Review Your Answers</h3>
+        <div id="quiz-review"></div>
+
+        <button type="button"
+                class="btn primary"
+                id="retry-btn">
+            Try Again 
+        </button>
+
+    </div>
+
+</div>
+
+<script id="quiz-data" type="application/json">
+{{ questions | tojson }}
+</script>
+
+<script id="quiz-answers" type="application/json">
+{{ answers | tojson }}
+</script>
+
+<script>
+const questions = JSON.parse(
+    document.getElementById("quiz-data").textContent
+);
+
+const correctAnswers = JSON.parse(
+    document.getElementById("quiz-answers").textContent
+);
+
+const QUESTIONS_PER_ROUND = 5;
+
+let currentQuestion = 0;
+let selectedAnswers = [];
+let activeQuestions = [];
+let activeAnswers = [];
+let previousQuestionIds = new Set();
+
+function startNewQuiz() {
+    const allIds = questions.map((_, index) => index);
+
+    // Exclude questions from the immediately previous round.
+    let availableIds = allIds.filter(
+        index => !previousQuestionIds.has(index)
+    );
+
+    // Fallback if the question bank is too small.
+    if (availableIds.length < QUESTIONS_PER_ROUND) {
+        availableIds = allIds;
+    }
+
+    // Fisher-Yates shuffle.
+    for (let i = availableIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [availableIds[i], availableIds[j]] =
+            [availableIds[j], availableIds[i]];
+    }
+
+    const selectedIds = availableIds.slice(0, QUESTIONS_PER_ROUND);
+
+    previousQuestionIds = new Set(selectedIds);
+
+    activeQuestions = selectedIds.map(index => questions[index]);
+    activeAnswers = selectedIds.map(index => correctAnswers[index]);
+
+    currentQuestion = 0;
+    selectedAnswers = new Array(activeQuestions.length).fill(null);
+
+    document.getElementById("quiz-result").hidden = true;
+    document.getElementById("quiz-section").hidden = false;
+
+    startNewQuiz();
+}
+
+
+const questionNumber = document.getElementById("question-number");
+const progressPercent = document.getElementById("progress-percent");
+const progressBar = document.getElementById("quiz-progress-bar");
+const questionElement = document.getElementById("quiz-question");
+const optionsElement = document.getElementById("quiz-options");
+const previousBtn = document.getElementById("previous-btn");
+const nextBtn = document.getElementById("next-btn");
+
+function showQuestion() {
+    const question = questions[currentQuestion];
+
+    questionNumber.textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    const progress = Math.round(
+        (currentQuestion / questions.length) * 100
+    );
+
+    progressPercent.textContent = progress + "%";
+    progressBar.style.width = progress + "%";
+
+    questionElement.textContent = question.question;
+    optionsElement.replaceChildren();
+
+    question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "quiz-option";
+        button.textContent = option;
+
+        if (selectedAnswers[currentQuestion] === index) {
+            button.classList.add("selected");
+        }
+
+        button.addEventListener("click", () => {
+            selectedAnswers[currentQuestion] = index;
+            showQuestion();
+        });
+
+        optionsElement.appendChild(button);
+    });
+
+    previousBtn.disabled = currentQuestion === 0;
+
+    nextBtn.disabled = selectedAnswers[currentQuestion] === null;
+
+    nextBtn.textContent =
+        currentQuestion === questions.length - 1
+            ? "Submit Quiz "
+            : "Next Question ";
+}
+
+previousBtn.addEventListener("click", () => {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+});
+
+nextBtn.addEventListener("click", () => {
+    if (selectedAnswers[currentQuestion] === null) {
+        return;
+    }
+
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    } else {
+        showResults();
+    }
+});
+
+function showResults() {
+    let score = 0;
+
+    questions.forEach((question, index) => {
+        if (selectedAnswers[index] === correctAnswers[index]) {
+            score++;
+        }
+    });
+
+    document.getElementById("quiz-section").hidden = true;
+    document.getElementById("quiz-result").hidden = false;
+
+    document.getElementById("quiz-score").textContent =
+        `${score} / ${questions.length}`;
+
+    document.getElementById("quiz-feedback").textContent =
+        score === questions.length
+            ? "Excellent! Perfect score!"
+            : score >= 3
+                ? "Good work! Keep learning."
+                : "Keep practicing. You can improve!";
+
+    const review = document.getElementById("quiz-review");
+    review.replaceChildren();
+
+    questions.forEach((question, index) => {
+        const correct = selectedAnswers[index] === correctAnswers[index];
+
+        const card = document.createElement("div");
+        card.className = "quiz-review-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent =
+            `${correct ? "✅" : "❌"} ${question.question}`;
+
+        const answer = document.createElement("p");
+        answer.textContent =
+            `Correct answer: ${question.options[correctAnswers[index]]}`;
+
+        const explanation = document.createElement("p");
+        explanation.textContent = question.explanation;
+
+        card.append(heading, answer, explanation);
+        review.appendChild(card);
+    });
+}
+
+document.getElementById("retry-btn").addEventListener("click", startNewQuiz);
+
+showQuestion();
+</script>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">MISSION CONTROL</div>
+    <h1>Welcome, {{ current_user['username'] }} 👋</h1>
+    <p>Your personal cybersecurity command center.</p>
+</div>
+
+<section class="stats-grid">
+    <div class="card stat">
+        <span>Total XP</span>
+        <strong>{{ stats['points'] }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Challenges Solved</span>
+        <strong>{{ stats['solved'] }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Available Challenges</span>
+        <strong>9</strong>
+    </div>
+</section>
+
+<h2>🏅 My Achievements</h2>
+
+<section class="feature-grid">
+    {% for badge in badges %}
+    <div class="card">
+        <div class="feature-icon">
+            {{ badge['icon'] }}
+        </div>
+
+        <h3>{{ badge['name'] }}</h3>
+        <p>{{ badge['description'] }}</p>
+        <small>
+            Awarded for {{ badge['required_solves'] }}
+            solved challenge(s).
+        </small>
+    </div>
+    {% else %}
+    <div class="card">
+        <h3>No badges yet</h3>
+        <p>Solve your first CTF challenge to earn a badge.</p>
+    </div>
+    {% endfor %}
+</section>
+
+<h2>Explore Your Tools</h2>
+
+<section class="feature-grid">
+    <div class="card">
+        <div class="feature-icon">🔐</div>
+        <h3>Cipher Lab</h3>
+        <p>Encode, decode, and analyze cryptographic messages.</p>
+        <a href="{{ url_for('lab') }}" class="btn primary">
+            Open Cipher Lab
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🖼️</div>
+        <h3>Image Steganography Lab</h3>
+        <p>Hide and reveal messages inside PNG images.</p>
+        <a href="{{ url_for('stego') }}" class="btn primary">
+            Open Stego Lab
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🎯</div>
+        <h3>CTF Arena</h3>
+        <p>Solve timed challenges and earn XP.</p>
+        <a href="{{ url_for('challenges') }}" class="btn primary">
+            Start Challenge
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🏆</div>
+        <h3>Leaderboard</h3>
+        <p>Compare rankings, XP, and achievement badges.</p>
+        <a href="{{ url_for('leaderboard') }}" class="btn primary">
+            View Rankings
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Password Security Analyzer</h3>
+        <p>
+            Check password strength, identify weak patterns,
+            and generate secure passwords.
+        </p>
+        <a href="{{ url_for('password_analyzer') }}" class="btn primary">
+            Analyze Password
+        </a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">CAPTURE THE FLAG</div>
+    <h1>🎯 CTF Challenge Arena</h1>
+    <p>Solve puzzles, earn points and improve your skills.</p>
+</div>
+
+<div class="challenge-grid">
+    {% for challenge in challenges %}
+    <div class="card challenge-card">
+        <div class="challenge-top">
+            <span class="difficulty {{ challenge.difficulty }}">
+                {{ challenge.difficulty|upper }}
+            </span>
+            <span class="points">+{{ challenge.points }} XP</span>
+        </div>
+
+        <h3>{{ challenge.title }}</h3>
+        <p>{{ challenge.question }}</p>
+
+
+<form method="POST" action="{{ url_for('challenges') }}">
+    <input type="hidden" name="challenge_id"
+           value="{{ challenge['id'] }}">
+    <input type="hidden" name="action" value="start">
+
+    <button type="submit">
+        Start Challenge
+    </button>
+</form>
+<input type="hidden" name="action" value="submit">
+
+<p>
+    Time remaining:
+    <strong class="ctf-countdown"
+            data-seconds="{{ remaining_times.get(challenge['id'], 0) }}">
+        Not started
+    </strong>
+</p>
+
+
+        <form method="POST">
+            <input type="hidden" name="challenge_id"
+                   value="{{ challenge.id }}">
+
+            <input type="text" name="answer"
+                   maxlength="500" required
+                   placeholder="Enter your answer">
+
+            <button class="btn primary full" type="submit">
+                Submit Answer
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+document.querySelectorAll(".ctf-countdown").forEach(timer => {
+    let seconds = Number(timer.dataset.seconds || 0);
+
+    function updateTimer() {
+        if (seconds <= 0) {
+            timer.textContent = "Not running / expired";
+            return;
+        }
+
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        timer.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(remainingSeconds).padStart(2, "0");
+
+        seconds--;
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+});
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const timers = document.querySelectorAll(".ctf-countdown");
+
+    timers.forEach(function (timer) {
+        let seconds = Number(timer.dataset.seconds || 0);
+
+        function displayTime() {
+            if (seconds <= 0) {
+                timer.textContent = "Not started / Expired";
+                return;
+            }
+
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+
+            timer.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(remainingSeconds).padStart(2, "0");
+        }
+
+        displayTime();
+
+        if (seconds > 0) {
+            const interval = setInterval(function () {
+                seconds--;
+                displayTime();
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+    });
+});
+</script>

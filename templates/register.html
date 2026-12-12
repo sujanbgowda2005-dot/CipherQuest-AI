@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-card">
+    <div class="eyebrow">CREATE ACCOUNT</div>
+    <h2>Join CipherQuest AI</h2>
+    <p>Start your cryptography journey today.</p>
+
+    <form method="POST">
+        <label>Username</label>
+        <input type="text" name="username"
+               minlength="3" maxlength="30"
+               required placeholder="Enter username">
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               required placeholder="Enter email address">
+
+        <label>Password</label>
+        <input type="password" name="password"
+               minlength="8" required
+               placeholder="Enter password">
+
+        <button class="btn primary full" type="submit">
+            Create Account
+        </button>
+    </form>
+
+    <p>Already registered?
+        <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+</div>
+
+{% endblock %}

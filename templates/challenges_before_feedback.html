@@ -1,0 +1,278 @@
+
+{% set feedback_items =
+    get_flashed_messages(category_filter=['challenge_feedback']) %}
+
+{% set feedback = namespace(
+    challenge_id=none,
+    message='',
+    type='error'
+) %}
+
+{% for item in feedback_items %}
+    {% if item is mapping %}
+        {% set feedback.challenge_id = item['challenge_id'] %}
+        {% set feedback.message = item['message'] %}
+        {% set feedback.type = item['type'] %}
+    {% endif %}
+{% endfor %}
+
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">CAPTURE THE FLAG</div>
+    <h1>🎯 CTF Challenge Arena</h1>
+    <p>Solve timed puzzles, use hints, and earn XP.</p>
+</div>
+
+<div class="card" style="margin-bottom: 24px;">
+    <h3>Filter Challenges</h3>
+    <div class="ctf-filters">
+        {% for option in ["all", "easy", "medium", "hard", "solved", "unsolved"] %}
+        <a
+            class="btn {% if filter_type == option %}primary{% endif %}"
+            href="{{ url_for('challenges', filter=option) }}"
+        >
+            {{ option|capitalize }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="challenge-grid">
+    {% for challenge in challenges %}
+    {% set cid = challenge['id'] %}
+    {% set solved = challenge['solved'] %}
+
+    <div class="card challenge-card">
+        <div class="challenge-top">
+            <span class="difficulty {{ challenge['difficulty']|lower }}">
+                {{ challenge['difficulty']|upper }}
+            </span>
+
+            <span class="points">
+                +{{ challenge['points'] }} XP
+            </span>
+        </div>
+
+        <h3>{{ challenge['title'] }}</h3>
+        <p>{{ challenge['question'] }}</p>
+
+        {% if solved %}
+            <p class="ctf-success">✓ Challenge Solved</p>
+        {% else %}
+            <form method="POST" action="{{ url_for('challenges') }}">
+                <input type="hidden" name="challenge_id" value="{{ cid }}">
+                <input type="hidden" name="action" value="start">
+
+                <button class="btn primary" type="submit">
+                    Start / Restart Challenge
+                </button>
+
+
+
+            </form>
+
+
+            <p>
+                Time remaining:
+                <strong
+                    class="ctf-countdown"
+                    data-seconds="{{ remaining_times.get(cid, 0) }}"
+                >
+                    Not started
+                </strong>
+            </p>
+
+            <form method="POST" action="{{ url_for('challenges') }}">
+                <input type="hidden" name="challenge_id" value="{{ cid }}">
+                <input type="hidden" name="action" value="submit">
+
+                <input
+                    type="text"
+                    name="answer"
+                    maxlength="500"
+                    required
+                    placeholder="Enter your answer"
+                >
+
+                <button class="btn primary full" type="submit">
+                    Submit Answer
+                </button>
+
+                </form>
+
+                <!-- FEEDBACK BELOW SUBMIT ANSWER -->
+
+                {% if feedback.challenge_id == cid %}
+
+                <div class="ctf-feedback ctf-feedback-{{ feedback.type }}"
+                     role="status">
+
+                    <span class="ctf-feedback-icon">
+                        {% if feedback.type == 'success' %}
+                            &#10003;
+                        {% elif feedback.type == 'warning' %}
+                            &#9888;
+                        {% elif feedback.type == 'info' %}
+                            &#8505;
+                        {% else %}
+                            &#10006;
+                        {% endif %}
+                    </span>
+
+                    <span class="ctf-feedback-text">
+                        {{ feedback.message }}
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+            {% endif %}
+
+            <!-- CHALLENGE HINTS -->
+
+            <div class="ctf-hints">
+
+                <h4>&#128161; Hints</h4>
+
+                {% set challenge_hints = hints_map.get(cid, []) %}
+
+                {% for hint in challenge_hints %}
+
+                    <div class="ctf-hint">
+
+                        {% if hint['revealed'] %}
+
+                            <p>
+                                <strong>
+                                    Hint {{ hint['hint_number'] }}:
+                                </strong>
+                                {{ hint['hint_text'] }}
+                            </p>
+
+                            <small>
+                                -{{ hint['xp_penalty'] }} XP if solved
+                            </small>
+
+                        {% else %}
+
+                            <form method="POST"
+                                  action="{{ url_for('challenges') }}">
+
+                                <input type="hidden"
+                                       name="action"
+                                       value="hint">
+
+                                <input type="hidden"
+                                       name="challenge_id"
+                                       value="{{ cid }}">
+
+                                <input type="hidden"
+                                       name="hint_id"
+                                       value="{{ hint['id'] }}">
+
+                                <button class="btn" type="submit">
+                                    Reveal Hint {{ hint['hint_number'] }}
+                                    (-{{ hint['xp_penalty'] }} XP)
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <p>No hints available.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+                
+
+</div>
+
+<style>
+.ctf-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.ctf-hints {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #64748b55;
+}
+
+.ctf-hint {
+    margin: 12px 0;
+}
+
+.ctf-hint p {
+    margin-bottom: 6px;
+}
+
+.ctf-hint small {
+    opacity: 0.8;
+}
+
+.ctf-success {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.ctf-countdown {
+    font-variant-numeric: tabular-nums;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".ctf-countdown").forEach(function (timer) {
+        let seconds = Number(timer.dataset.seconds || 0);
+
+        function updateTimer() {
+            if (seconds <= 0) {
+                timer.textContent = "Not started / Expired";
+                return;
+            }
+
+            const minutes = Math.floor(seconds / 60);
+            const remaining = seconds % 60;
+
+            timer.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(remaining).padStart(2, "0");
+        }
+
+        updateTimer();
+
+        if (seconds > 0) {
+            const interval = setInterval(function () {
+                seconds--;
+                updateTimer();
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+    });
+});
+</script>
+
+{% endblock %}

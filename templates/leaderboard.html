@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- LEADERBOARD HEADER -->
+<div class="page-heading">
+    <div class="eyebrow">CTF RANKINGS</div>
+
+    <h1>Leaderboard</h1>
+
+    <p>
+        Compete with other players, earn XP,
+        and climb the cybersecurity rankings.
+    </p>
+</div>
+
+
+<!-- LEADERBOARD TABLE -->
+<section class="card leaderboard-section">
+
+    <h2>Player Rankings</h2>
+
+    <div style="overflow-x: auto;">
+
+        <table style="width: 100%; border-collapse: collapse;">
+
+            <thead>
+                <tr>
+                    <th style="padding: 15px; text-align: left;">
+                        Rank
+                    </th>
+
+                    <th style="padding: 15px; text-align: left;">
+                        Player
+                    </th>
+
+                    <th style="padding: 15px; text-align: center;">
+                        Solved
+                    </th>
+
+                    <th style="padding: 15px; text-align: center;">
+                        Total XP
+                    </th>
+
+                    <th style="padding: 15px; text-align: center;">
+                        Badges
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for player in leaders %}
+
+                <tr style="border-top: 1px solid #334155;">
+
+                    <td style="padding: 15px;">
+                        {% if player['rank'] == 1 %}
+                            &#129351;
+                        {% elif player['rank'] == 2 %}
+                            &#129352;
+                        {% elif player['rank'] == 3 %}
+                            &#129353;
+                        {% else %}
+                            #{{ player['rank'] }}
+                        {% endif %}
+                    </td>
+
+                    <td style="padding: 15px;">
+                        <strong>
+                            {{ player['username'] }}
+                        </strong>
+                    </td>
+
+                    <td style="padding: 15px; text-align: center;">
+                        {{ player['solved'] }}
+                    </td>
+
+                    <td style="padding: 15px; text-align: center;">
+                        <strong>
+                            {{ player['points'] }} XP
+                        </strong>
+                    </td>
+
+                    <td style="padding: 15px; text-align: center;">
+                        {{ player['badge_count'] }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5"
+                        style="padding: 20px; text-align: center;">
+                        No players found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+<div style="margin-top: 25px;">
+    <a href="{{ url_for('dashboard') }}"
+       class="btn primary">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

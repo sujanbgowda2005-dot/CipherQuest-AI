@@ -1,0 +1,477 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Level {{ level.id }}: {{ level.title }}</h1>
+    <p>{{ level.description }}</p>
+</div>
+
+<style>
+/* ==========================================
+   CIPHERQUEST AI - QUIZ ANSWER SELECTION
+   ========================================== */
+
+#options {
+    display: grid;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+#options .quiz-answer-option {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 20px;
+    background: #f1f1f1;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    color: #111111;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#options .quiz-answer-option:hover {
+    border-color: #00d9ff;
+    background: #e5f7f9;
+}
+
+#options .quiz-answer-option.selected {
+    background: linear-gradient(
+        90deg,
+        #064e3b,
+        #065f46
+    );
+    border: 2px solid #20ff62;
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(32, 255, 98, 0.25);
+}
+
+.quiz-radio-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #64748b;
+    border-radius: 50%;
+}
+
+.quiz-answer-option.selected .quiz-radio-indicator {
+    border-color: #20ff62;
+}
+
+.quiz-answer-option.selected .quiz-radio-indicator::after {
+    content: "";
+    width: 11px;
+    height: 11px;
+    background: #20ff62;
+    border-radius: 50%;
+}
+
+.quiz-option-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.quiz-checkmark {
+    display: none;
+    flex-shrink: 0;
+    color: #20ff62;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.quiz-answer-option.selected .quiz-checkmark {
+    display: inline-block;
+}
+
+#options .quiz-answer-option:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+#progress {
+    color: #a5b4c7;
+    margin-bottom: 20px;
+}
+
+#question {
+    color: #ffffff;
+    margin-bottom: 25px;
+}
+
+.quiz-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.quiz-navigation button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.quiz-review-item {
+    margin: 15px 0;
+    padding: 15px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+.quiz-review-item.correct {
+    border-color: #20ff62;
+}
+
+.quiz-review-item.incorrect {
+    border-color: #fb7185;
+}
+</style>
+
+<div class="card" style="max-width:850px;margin:25px auto;padding:25px;">
+
+    <!-- QUIZ QUESTIONS -->
+    <div id="quiz-section">
+
+        <p id="progress"></p>
+
+        <h2 id="question"></h2>
+
+        <div id="options" role="group"
+             aria-label="Answer options"></div>
+
+        <div class="quiz-navigation">
+            <button
+                class="btn"
+                id="previous"
+                type="button">
+                Previous
+            </button>
+
+            <button
+                class="btn primary"
+                id="next"
+                type="button">
+                Next
+            </button>
+        </div>
+
+    </div>
+
+    <!-- QUIZ RESULTS -->
+    <div id="result-section" hidden>
+
+        <h2>Level {{ level.id }} Completed!</h2>
+
+        <h1 id="score"></h1>
+
+        <p id="feedback"></p>
+
+        <div id="review"></div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px;">
+
+            <button
+                class="btn"
+                id="retry"
+                type="button">
+                Retry Level
+            </button>
+
+            <a class="btn primary"
+               href="{{ url_for('quiz') }}">
+                Choose Another Level
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EXISTING QUIZ DATA -->
+<script id="questions-data" type="application/json">
+{{ questions | tojson }}
+</script>
+
+<script id="answers-data" type="application/json">
+{{ answers | tojson }}
+</script>
+
+<script>
+const questions = JSON.parse(
+    document.getElementById("questions-data").textContent
+);
+
+const answers = JSON.parse(
+    document.getElementById("answers-data").textContent
+);
+
+let current = 0;
+
+let selections = Array(questions.length).fill(null);
+
+/* ==========================================
+   DISPLAY QUESTION
+   ========================================== */
+
+function showQuestion() {
+
+    const q = questions[current];
+
+    document.getElementById("progress").textContent =
+        `Question ${current + 1} of ${questions.length}`;
+
+    document.getElementById("question").textContent =
+        q.question;
+
+    const optionsContainer =
+        document.getElementById("options");
+
+    optionsContainer.replaceChildren();
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "quiz-answer-option";
+
+        const isSelected =
+            selections[current] === index;
+
+        if (isSelected) {
+            button.classList.add("selected");
+        }
+
+        button.setAttribute(
+            "aria-pressed",
+            isSelected ? "true" : "false"
+        );
+
+        // Radio indicator
+        const radio = document.createElement("span");
+        radio.className = "quiz-radio-indicator";
+        radio.setAttribute("aria-hidden", "true");
+
+        // Option text
+        const text = document.createElement("span");
+        text.className = "quiz-option-text";
+        text.textContent = option;
+
+        // Green tick
+        const tick = document.createElement("span");
+        tick.className = "quiz-checkmark";
+        tick.textContent = "✓";
+        tick.setAttribute("aria-hidden", "true");
+
+        button.append(radio, text, tick);
+
+        button.addEventListener("click", () => {
+
+            selections[current] = index;
+
+            // Update all answer buttons
+            optionsContainer
+                .querySelectorAll(".quiz-answer-option")
+                .forEach((item, itemIndex) => {
+
+                    const selected = itemIndex === index;
+
+                    item.classList.toggle(
+                        "selected",
+                        selected
+                    );
+
+                    item.setAttribute(
+                        "aria-pressed",
+                        selected ? "true" : "false"
+                    );
+                });
+
+            // Enable Next
+            document.getElementById("next").disabled = false;
+        });
+
+        optionsContainer.appendChild(button);
+
+    });
+
+    // Previous button
+    document.getElementById("previous").disabled =
+        current === 0;
+
+    // Next button
+    document.getElementById("next").disabled =
+        selections[current] === null;
+
+    document.getElementById("next").textContent =
+        current === questions.length - 1
+            ? "Submit Quiz"
+            : "Next";
+}
+
+/* ==========================================
+   PREVIOUS QUESTION
+   ========================================== */
+
+document.getElementById("previous")
+    .addEventListener("click", () => {
+
+        if (current > 0) {
+            current--;
+            showQuestion();
+        }
+
+    });
+
+/* ==========================================
+   NEXT QUESTION
+   ========================================== */
+
+document.getElementById("next")
+    .addEventListener("click", () => {
+
+        if (selections[current] === null) {
+            return;
+        }
+
+        if (current < questions.length - 1) {
+
+            current++;
+
+            showQuestion();
+
+        } else {
+
+            showResults();
+
+        }
+
+    });
+
+/* ==========================================
+   SHOW RESULTS
+   ========================================== */
+
+function showResults() {
+
+    let score = 0;
+
+    const review =
+        document.getElementById("review");
+
+    review.replaceChildren();
+
+    questions.forEach((q, i) => {
+
+        const correct =
+            selections[i] === answers[i];
+
+        if (correct) {
+            score++;
+        }
+
+        const item = document.createElement("div");
+
+        item.className =
+            "quiz-review-item " +
+            (correct ? "correct" : "incorrect");
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            `${correct ? "✓" : "✗"} ${q.question}`;
+
+        const selected = document.createElement("p");
+
+        selected.textContent =
+            `Your answer: ${
+                selections[i] === null
+                    ? "Not answered"
+                    : q.options[selections[i]]
+            }`;
+
+        const answer = document.createElement("p");
+
+        answer.textContent =
+            `Correct answer: ${q.options[answers[i]]}`;
+
+        const explanation = document.createElement("p");
+
+        explanation.textContent = q.explanation || "";
+
+        item.append(
+            heading,
+            selected,
+            answer,
+            explanation
+        );
+
+        review.appendChild(item);
+
+    });
+
+    document.getElementById("quiz-section").hidden = true;
+
+    document.getElementById("result-section").hidden = false;
+
+    document.getElementById("score").textContent =
+        `${score} / ${questions.length}`;
+
+    const percentage =
+        (score / questions.length) * 100;
+
+    document.getElementById("feedback").textContent =
+        percentage === 100
+            ? "Excellent! Perfect score!"
+            : percentage >= 60
+                ? "Good work! Keep learning."
+                : "Keep practicing!";
+}
+
+/* ==========================================
+   RETRY LEVEL
+   ========================================== */
+
+document.getElementById("retry")
+    .addEventListener("click", () => {
+
+        current = 0;
+
+        selections = Array(questions.length).fill(null);
+
+        document.getElementById("result-section").hidden = true;
+
+        document.getElementById("quiz-section").hidden = false;
+
+        showQuestion();
+
+    });
+
+/* ==========================================
+   INITIALIZE QUIZ
+   ========================================== */
+
+if (questions.length > 0) {
+    showQuestion();
+} else {
+    document.getElementById("quiz-section").textContent =
+        "No questions available for this level.";
+}
+</script>
+
+{% endblock %}

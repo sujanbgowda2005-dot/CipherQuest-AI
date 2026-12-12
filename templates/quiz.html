@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<main class="quiz-page">
+
+    <header class="quiz-header">
+
+        <div class="quiz-eyebrow">
+            CYBERSECURITY LEARNING ARENA
+        </div>
+
+        <h1>
+            Cybersecurity
+            <span>Knowledge Quiz</span>
+        </h1>
+
+        <div class="quiz-stats">
+
+            <div class="quiz-stat">
+                <strong>20</strong> Levels
+            </div>
+
+            <div class="quiz-stat">
+                <strong>100</strong> Questions
+            </div>
+
+            <div class="quiz-stat">
+                <strong>5</strong> Per Level
+            </div>
+
+        </div>
+
+        <p class="quiz-subtitle">
+            Choose your challenge and sharpen your
+            cybersecurity knowledge, one level at a time.
+        </p>
+
+    </header>
+
+    <section class="quiz-levels-grid">
+
+        {% for level in levels %}
+
+        <article class="quiz-level-card">
+
+            <div class="quiz-card-top">
+
+                <span class="quiz-level-number">
+                    LEVEL {{ "%02d"|format(level.id) }}
+                </span>
+
+                <span class="quiz-difficulty {{ level.difficulty|lower }}">
+                    {{ level.difficulty }}
+                </span>
+
+            </div>
+
+            <h3>{{ level.title }}</h3>
+
+            <p>{{ level.description }}</p>
+
+            <div class="quiz-card-meta">
+                <span>&#128218; 5 Questions</span>
+                <span>&#8226;</span>
+                <span>Knowledge Challenge</span>
+            </div>
+
+            <a
+                href="{{ url_for('quiz_level', level_id=level.id) }}"
+                class="quiz-start-btn"
+            >
+                Start Level
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function updateSelectedOptions() {
+
+        const radioButtons = document.querySelectorAll(
+            'input[type="radio"]'
+        );
+
+        radioButtons.forEach(function (radio) {
+
+            const option = radio.closest("label");
+
+            if (!option) return;
+
+            option.classList.remove("quiz-option-selected");
+
+            if (radio.checked) {
+                option.classList.add("quiz-option-selected");
+            }
+
+        });
+    }
+
+    // Highlight the option whenever user selects it
+    document.addEventListener("change", function (event) {
+
+        if (event.target.matches('input[type="radio"]')) {
+            updateSelectedOptions();
+        }
+
+    });
+
+    // Restore highlight when navigating back
+    updateSelectedOptions();
+
+});
+</script>
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">CRYPTOGRAPHY WORKSPACE</div>
+    <h1>🔐 Cipher Lab</h1>
+    <p>Encrypt, decrypt, analyze and hash text.</p>
+    
+</div>
+
+<div class="card">
+    <form method="POST">
+        <label>Enter Your Message</label>
+        <textarea name="text" rows="5"
+                  maxlength="10000"
+                  placeholder="Enter encrypted or plain text..."
+                  required>{{ original }}</textarea>
+
+        <div class="form-grid">
+            <div>
+                <label>Operation</label>
+                <select name="operation" id="operation"
+                        onchange="updateMethods()">
+                    <option value="decode"
+                        {% if operation == 'decode' %}selected{% endif %}>
+                        Decode
+                    </option>
+                    <option value="encode"
+                        {% if operation == 'encode' %}selected{% endif %}>
+                        Encode
+                    </option>
+                    <option value="analyze"
+                        {% if operation == 'analyze' %}selected{% endif %}>
+                        Analyze
+                    </option>
+                    <option value="hash"
+                        {% if operation == 'hash' %}selected{% endif %}>
+                        Generate Hash
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Algorithm</label>
+                <select name="method" id="method">
+                    <option value="caesar">Caesar</option>
+                    <option value="rot13">ROT13</option>
+                    <option value="atbash">Atbash</option>
+                    <option value="base64">Base64</option>
+                    <option value="hex">Hexadecimal</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Caesar Shift</label>
+                <input type="number" name="shift"
+                       value="3" min="0" max="25">
+            </div>
+        </div>
+
+        <button class="btn primary" type="submit">
+            Execute Operation 
+        </button>
+    </form>
+</div>
+
+{% if result is not none %}
+<div class="card result-card">
+    <div class="eyebrow">RESULT</div>
+    <pre class="output">{{ result }}</pre>
+    <button class="btn secondary" type="button"
+            onclick="navigator.clipboard.writeText(
+                document.querySelector('.output').textContent
+            )">Copy Result</button>
+
+<a href="{{ url_for('lab') }}">Cipher Lab</a>
+
+<a href="{{ url_for('stego') }}">
+    Steganography
+</a>
+
+<a href="{{ url_for('challenges') }}">
+    CTF Arena
+</a>
+
+</div>
+{% endif %}
+
+{% if suggestions %}
+<div class="card result-card">
+    <h3>Cipher Suggestions</h3>
+    {% for item in suggestions %}
+        <p>◈ {{ item }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if frequencies %}
+<div class="card result-card">
+    <h3>Letter Frequency Analysis</h3>
+    {% for letter, percentage in frequencies.items() %}
+        <div class="frequency-row">
+            <span>{{ letter }}</span>
+            <div class="frequency-track">
+                <div class="frequency-fill"
+                     style="width: {{ percentage }}%"></div>
+            </div>
+            <span>{{ percentage }}%</span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+function updateMethods() {
+    const operation = document.getElementById("operation").value;
+    const method = document.getElementById("method");
+    const options = operation === "hash"
+        ? [["sha256", "SHA-256"], ["sha512", "SHA-512"]]
+        : [["caesar", "Caesar"], ["rot13", "ROT13"],
+           ["atbash", "Atbash"], ["base64", "Base64"],
+           ["hex", "Hexadecimal"]];
+
+    const previous = method.value;
+    method.replaceChildren();
+
+    for (const [value, label] of options) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        method.appendChild(option);
+    }
+
+    if (options.some(item => item[0] === previous)) {
+        method.value = previous;
+    }
+}
+updateMethods();
+{% if method %}
+document.getElementById("method").value = {{ method|tojson }};
+{% endif %}
+</script>
+
+{% endblock %}

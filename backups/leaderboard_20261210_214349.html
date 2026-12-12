@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">GLOBAL RANKINGS</div>
+    <h1>🏆 Leaderboard</h1>
+    <p>Top cryptography challengers.</p>
+</div>
+
+<div class="card">
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Player</th>
+                    <th>Solved</th>
+                    <th>XP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in leaders %}
+                <tr>
+                    <td>#{{ loop.index }}</td>
+                    <td>{{ player.username }}</td>
+                    <td>{{ player.solved }}</td>
+                    <td>{{ player.points }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No players yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

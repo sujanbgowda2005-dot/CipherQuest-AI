@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>CipherQuest AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="{{ url_for('home') }}">
+            ◈ CipherQuest <span>AI</span>
+        </a>
+
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+
+            {% if current_user %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+<a href="{{ url_for('lab') }}">Cipher Lab</a>
+<a href="{{ url_for('stego') }}">Steganography</a>
+<a href="{{ url_for('password_analyzer') }}">Password Analyzer</a>
+<a href="{{ url_for('challenges') }}">CTF Arena</a>
+<a href="{{ url_for('assistant') }}">AI Assistant 🤖</a>
+<a href="{{ url_for('quiz') }}">Cyber Quiz</a>
+                <form action="{{ url_for('logout') }}"
+                      method="POST" class="inline-form">
+                    <button class="nav-button"
+                            type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a class="nav-button"
+                   href="{{ url_for('register') }}">Join Now</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        CipherQuest AI © 2026 |
+        Cryptography Intelligence Lab
+    </footer>
+
+
+
+        {% block scripts %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='js/scroll_manager.js') }}" defer></script>
+
+</body>
+</html>
+</body>
+</html>

@@ -1,0 +1,157 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="ai-premium-page">
+
+    <header class="ai-premium-header">
+        <div>
+            <h1>🤖 CipherQuest AI Assistant</h1>
+            <p>Your cybersecurity learning companion</p>
+        </div>
+
+        <span class="ai-online">● Online</span>
+    </header>
+
+    <div class="ai-premium-layout">
+
+        <aside class="ai-premium-sidebar">
+
+            <h2>✧ Explore Topics</h2>
+
+            {% set topics = [
+                ("🔐", "Caesar Cipher"),
+                ("🔄", "ROT13"),
+                ("🔤", "Atbash Cipher"),
+                ("💻", "Base64 Encoding"),
+                ("🔢", "Hexadecimal"),
+                ("🖼️", "Steganography"),
+                ("🛡️", "Password Security"),
+                ("🚩", "CTF Challenges")
+            ] %}
+
+            {% for symbol, topic in topics %}
+
+            <button
+                type="button"
+                class="ai-topic-btn"
+                onclick="askAssistantTopic({{ topic|tojson }})">
+
+                <span>{{ symbol }}</span>
+                <span>{{ topic }}</span>
+
+            </button>
+
+            {% endfor %}
+
+            <div class="ai-learning-card">
+                <h3>🎓 Learning Mode</h3>
+                <p>
+                    Ask questions, understand techniques,
+                    and learn how to solve CTF challenges.
+                </p>
+            </div>
+
+        </aside>
+
+        <section class="ai-premium-chat">
+
+            <div class="ai-chat-top">
+                <div>
+                    <h2>🧠 Cybersecurity Assistant</h2>
+                    <p>Local learning assistant</p>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('assistant_clear') }}">
+
+                    <button class="ai-clear-btn" type="submit">
+                        Clear Chat
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="ai-chat-messages" id="aiMessages">
+
+                {% if history %}
+    {% for msg in history %}
+
+                    <div class="ai-chat-message {{ 'user' if msg.role == 'user' else 'assistant' }}">
+
+                        <div class="ai-message-label">
+                            {{ 'You' if msg.role == 'user' else 'CipherQuest AI' }}
+                        </div>
+
+                        <div>{{ msg.content }}</div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                <div class="ai-welcome">
+
+                    <div class="ai-robot">🤖</div>
+
+                    <h2>Welcome, Cyber Explorer!</h2>
+
+                    <p>
+                        Ask me about cryptography, encoding,
+                        cybersecurity, or CTF problem-solving.
+                    </p>
+
+                    <div class="ai-feature-chips">
+                        <span class="ai-feature-chip">⚡ Learn Concepts</span>
+                        <span class="ai-feature-chip">🎯 Solve Problems</span>
+                        <span class="ai-feature-chip">🧪 Try Techniques</span>
+                        <span class="ai-feature-chip">🏆 Prepare for CTF</span>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <form method="POST"
+      action="{{ url_for('assistant_clear') }}">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token }}">
+
+    <button class="ai-clear-btn" type="submit">
+        Clear Chat
+    </button>
+
+</form>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+function askAssistantTopic(topic) {
+    const input = document.getElementById("aiQuestion");
+
+    input.value = "Explain " + topic + " with an example.";
+    input.focus();
+}
+
+const messages = document.getElementById("aiMessages");
+
+if (messages && !messages.querySelector(".ai-welcome")) {
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,240 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- DASHBOARD HEADER -->
+<div class="page-heading">
+    <div class="eyebrow">MISSION CONTROL</div>
+
+    <h1>
+        Welcome, {{ current_user['username'] }}!
+    </h1>
+
+    <p>Your personal cybersecurity command center.</p>
+</div>
+
+
+<!-- DASHBOARD STATISTICS -->
+<section class="stats-grid">
+
+    <div class="card stat">
+        <span>Total XP</span>
+        <strong>{{ stats.points }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Challenges Solved</span>
+        <strong>{{ stats.solved }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Available Challenges</span>
+        <strong>9</strong>
+    </div>
+
+</section>
+<div class="card">
+    <h3>🤖 AI CTF Assistant</h3>
+
+    <p>
+        Learn cryptography, understand cybersecurity
+        concepts, and get guidance for CTF challenges.
+    </p>
+
+    <a href="{{ url_for('assistant') }}" class="btn">
+        Open AI Assistant 
+    </a>
+</div>
+
+
+<!-- PHASE 4: INTERACTIVE ACHIEVEMENTS -->
+<section class="achievements-section">
+
+    <h2>My Achievements</h2>
+    <p>Click an achievement to view its details.</p>
+
+    <div class="feature-grid">
+
+        {% for badge in badges %}
+
+        <details class="card achievement-card">
+
+            <summary class="achievement-summary">
+                <div class="feature-icon">
+                    {{ badge['icon'] }}
+                </div>
+
+                <h3>{{ badge['name'] }}</h3>
+
+                <p>{{ badge['description'] }}</p>
+
+                <span class="achievement-status">
+                    Unlocked
+                </span>
+
+                <small>Click to view details</small>
+            </summary>
+
+            <div class="achievement-details">
+                <h4>Achievement Details</h4>
+
+                <p>{{ badge['description'] }}</p>
+
+                <p>
+                    <strong>Required challenges:</strong>
+                    {{ badge['required_solves'] }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    Unlocked
+                </p>
+
+                <p>
+                    <strong>Unlocked at:</strong>
+                    {{ badge['awarded_at'] }}
+                </p>
+            </div>
+
+        </details>
+
+        {% else %}
+
+        <div class="card achievement-card">
+            <h3>No Achievements Yet</h3>
+            <p>
+                Solve your first CTF challenge
+                to unlock an achievement.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+
+<!-- EXPLORE TOOLS -->
+<h2>Explore Your Tools</h2>
+
+<section class="feature-grid">
+
+    <!-- CIPHER LAB -->
+    <div class="card">
+
+        <div class="feature-icon">
+            &#128272;
+        </div>
+
+        <h3>Cipher Lab</h3>
+
+        <p>
+            Encode and decode secret messages
+            using different cipher techniques.
+        </p>
+
+        <a href="{{ url_for('lab') }}"
+           class="btn primary">
+            Open Cipher Lab 
+        </a>
+
+    </div>
+
+
+    <!-- IMAGE STEGANOGRAPHY -->
+    <div class="card">
+
+        <div class="feature-icon">
+            &#128444;
+        </div>
+
+        <h3>Image Steganography Lab</h3>
+
+        <p>
+            Hide secret messages inside PNG images
+            and extract hidden information using
+            LSB steganography.
+        </p>
+
+        <a href="{{ url_for('stego') }}"
+           class="btn primary">
+            Open Stego Lab 
+        </a>
+
+    </div>
+
+
+    <!-- CTF ARENA -->
+    <div class="card">
+
+        <div class="feature-icon">
+            &#127919;
+        </div>
+
+        <h3>CTF Arena</h3>
+
+        <p>
+            Complete cybersecurity challenges,
+            earn XP, and unlock achievements.
+        </p>
+
+        <a href="{{ url_for('challenges') }}"
+           class="btn primary">
+            Start Challenge 
+        </a>
+
+    </div>
+
+
+    <!-- LEADERBOARD -->
+    <div class="card">
+
+        <div class="feature-icon">
+            &#127942;
+        </div>
+
+        <h3>Leaderboard</h3>
+
+        <p>
+
+            See how you rank among other players
+            based on earned XP.
+        </p>
+
+        <a href="{{ url_for('leaderboard') }}"
+           class="btn primary">
+            View Rankings 
+        </a>
+
+    </div>
+
+
+    <!-- PASSWORD SECURITY ANALYZER -->
+    <div class="card">
+
+        <div class="feature-icon">
+            &#128737;
+        </div>
+
+        <h3>Password Security Analyzer</h3>
+
+        <p>
+            Analyze password strength,
+            detect weak patterns,
+            estimate guessing difficulty,
+            and generate strong passwords.
+        </p>
+
+        <a href="{{ url_for('password_analyzer') }}"
+           class="btn primary">
+            Analyze Password 
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

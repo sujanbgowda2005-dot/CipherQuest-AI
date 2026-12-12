@@ -1,0 +1,155 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="assistant-page">
+
+    <div class="assistant-heading">
+        <div>
+            <h1>🤖 CipherQuest AI Assistant</h1>
+            <p>Your cybersecurity learning companion</p>
+        </div>
+        <span class="assistant-status">● Online</span>
+    </div>
+
+    <div class="assistant-layout">
+
+        <aside class="assistant-sidebar">
+            <h3>Explore Topics</h3>
+
+            <p>🔐 Caesar Cipher</p>
+            <p>🔄 ROT13</p>
+            <p>🔡 Atbash Cipher</p>
+            <p>💻 Base64 Encoding</p>
+            <p>🔢 Hexadecimal</p>
+            <p>🖼️ Steganography</p>
+            <p>🛡️ Password Security</p>
+            <p>🚩 CTF Challenges</p>
+
+            <div class="assistant-tip">
+                <strong>Learning Mode</strong>
+                <p>
+                    Ask questions, understand techniques,
+                    and learn how to solve CTF challenges.
+                </p>
+            </div>
+        </aside>
+
+        <section class="assistant-chat">
+
+            <div class="assistant-chat-header">
+                <div>
+                    <h3>Cybersecurity Assistant</h3>
+                    <small>Local learning assistant</small>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('assistant_clear') }}"
+                    onsubmit="return confirm('Clear your conversation history?');"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token }}"
+                    >
+                    <button class="assistant-clear" type="submit">
+                        Clear Chat
+                    </button>
+                </form>
+            </div>
+
+            <div class="assistant-messages" id="assistantMessages">
+
+                {% if not history %}
+
+                <div class="assistant-welcome">
+                    <div class="assistant-avatar">🤖</div>
+                    <h2>Welcome, Cyber Explorer!</h2>
+                    <p>
+                        Ask me about cryptography, encoding,
+                        cybersecurity, or CTF problem-solving.
+                    </p>
+                </div>
+
+                {% endif %}
+
+                {% for message in history %}
+
+                <div class="assistant-message {{ message.role }}">
+
+                    <div class="message-avatar">
+                        {% if message.role == "user" %}
+                            👤
+                        {% else %}
+                            🤖
+                        {% endif %}
+                    </div>
+
+                    <div class="message-content">
+                        <div class="message-role">
+                            {% if message.role == "user" %}
+                                You
+                            {% else %}
+                                CipherQuest Assistant
+                            {% endif %}
+                        </div>
+
+                        <div class="message-text">
+                            {{ message.content }}
+                        </div>
+
+                        <small>{{ message.created_at }}</small>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <form
+                class="assistant-input-form"
+                method="POST"
+                action="{{ url_for('assistant') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <input
+                    type="text"
+                    name="message"
+                    placeholder="Ask a cybersecurity question..."
+                    maxlength="1000"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit">
+                    Send ➤
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const messages = document.getElementById("assistantMessages");
+
+    if (messages) {
+        messages.scrollTop = messages.scrollHeight;
+    }
+});
+</script>
+
+{% endblock %}

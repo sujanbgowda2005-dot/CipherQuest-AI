@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">MISSION CONTROL</div>
+    <h1>Welcome, {{ current_user['username'] }} 👋</h1>
+    <p>Your personal cybersecurity command center.</p>
+</div>
+
+<section class="stats-grid">
+    <div class="card stat">
+        <span>Total XP</span>
+        <strong>{{ stats.points }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Challenges Solved</span>
+        <strong>{{ stats.solved }}</strong>
+    </div>
+
+    <div class="card stat">
+        <span>Available Challenges</span>
+        <strong>9</strong>
+    </div>
+</section>
+
+<h2>Explore Your Tools</h2>
+
+<section class="feature-grid">
+    <div class="card">
+        <div class="feature-icon">🔐</div>
+        <h3>Cipher Lab</h3>
+        <p>Encode, decode and analyze secret messages.</p>
+        <a class="btn primary"
+           href="{{ url_for('lab') }}">Open Lab </a>
+    </div>
+
+<div class="card">
+    <div style="font-size: 30px; margin-bottom: 15px;">
+        🖼️
+    </div>
+
+    <h3>Image Steganography Lab</h3>
+
+    <p>
+        Hide secret messages inside PNG images
+        and extract hidden information using
+        LSB steganography.
+    </p>
+
+    <a href="{{ url_for('stego') }}"
+       class="btn primary">
+        Open Stego Lab 
+    </a>
+</div>
+
+
+    <div class="card">
+        <div class="feature-icon">🎯</div>
+        <h3>CTF Arena</h3>
+        <p>Complete challenges and earn XP.</p>
+        <a class="btn primary"
+           href="{{ url_for('challenges') }}">
+            Start Challenge 
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="feature-icon">🏆</div>
+        <h3>Leaderboard</h3>
+        <p>See how you rank among other players.</p>
+        <a class="btn primary"
+           href="{{ url_for('leaderboard') }}">
+            View Rankings 
+        </a>
+    </div>
+</section>
+
+{% endblock %}
