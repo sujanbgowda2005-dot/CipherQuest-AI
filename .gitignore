@@ -36,3 +36,12 @@ env/
 # OS files
 .DS_Store
 Thumbs.db
+/CipherQuest-AI/
+/python.exe -m flask --app app run
+/cipherquest_before_deployment.db
+*.db
+*.sqlite
+*.sqlite3
+.env
+.venv/
+__pycache__/
