@@ -7,24 +7,27 @@
     <h2>Welcome Back</h2>
     <p>Login to your CipherQuest dashboard.</p>
 
-    <form method="POST">
+    <form method="POST" class="auth-form-spacing">
         <label>Email Address</label>
         <input type="email" name="email"
+               autocomplete="off"
                required placeholder="Enter email address">
 
         <label>Password</label>
         <input type="password" name="password"
+               autocomplete="current-password"
                required placeholder="Enter password">
 
         <button class="btn primary full" type="submit">
-            Login 
+            Login
         </button>
+
         <div class="forgot-password-row">
-    <a href="{{ url_for('forgot_password') }}"
-       class="forgot-password-link">
-        Forgot Password?
-    </a>
-</div>
+            <a href="{{ url_for('forgot_password') }}"
+               class="forgot-password-link">
+                Forgot Password?
+            </a>
+        </div>
     </form>
 
     <p>New user?
@@ -33,7 +36,5 @@
         </a>
     </p>
 </div>
-
-
 
 {% endblock %}

@@ -4666,3 +4666,92 @@ input:-webkit-autofill:focus {
     font-size: 27px;
     font-weight: bold;
 }
+/* CipherQuest AI - Login Form Spacing */
+
+.auth-card form input[type="email"] {
+    margin-bottom: 22px;
+}
+
+.auth-card form input[type="password"] {
+    margin-bottom: 25px;
+}
+
+.auth-card form button[type="submit"] {
+    margin-top: 12px;
+}
+
+/* =====================================
+   CIPHERQUEST AI - LOGIN FORM SPACING
+   ===================================== */
+
+.auth-card .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.auth-card .login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.auth-card .login-field label {
+    display: block;
+    font-weight: 600;
+}
+
+.auth-card .login-field input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.auth-card .login-form button[type="submit"] {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.auth-card .login-form .forgot-password-row {
+    margin-top: 16px;
+    text-align: right;
+}
+
+/* =====================================
+   LOGIN & REGISTER - ORIGINAL DESIGN
+   CORRECTED SPACING
+   ===================================== */
+
+.auth-card .auth-form-spacing {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Labels */
+.auth-card .auth-form-spacing > label {
+    display: block;
+    margin: 0 0 10px 0 !important;
+    font-weight: 600;
+}
+
+/* Input boxes */
+.auth-card .auth-form-spacing > input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 22px 0 !important;
+}
+
+/* Consistent spacing before button */
+.auth-card .auth-form-spacing > button[type="submit"] {
+    margin: 4px 0 0 0 !important;
+}
+
+/* Forgot password link */
+.auth-card .auth-form-spacing .forgot-password-row {
+    margin-top: 14px;
+    text-align: right;
+}
+
