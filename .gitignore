@@ -45,3 +45,8 @@ Thumbs.db
 .env
 .venv/
 __pycache__/
+# Local feedback backups
+/app_before_feedback.py
+/database_before_feedback.py
+/static/style_before_feedback.css
+/templates/base_before_feedback.html
