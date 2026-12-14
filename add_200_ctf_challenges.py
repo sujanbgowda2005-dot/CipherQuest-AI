@@ -4,9 +4,9 @@ Run from project root using the project Python virtual environment.
 import base64
 import hashlib
 import sqlite3
-from pathlib import Path
+from database import DB_PATH
 
-DB = Path(__file__).resolve().parent / 'cipherquest.db'
+DB = DB_PATH
 START_ID = 10001
 
 

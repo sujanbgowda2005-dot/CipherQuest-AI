@@ -1,7 +1,7 @@
 
 import sqlite3
 from pathlib import Path
-from database import DB_PATH
+
 DB_PATH = Path(__file__).resolve().parent / "cipherquest.db"
 
 
