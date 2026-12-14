@@ -4755,3 +4755,63 @@ input:-webkit-autofill:focus {
     text-align: right;
 }
 
+/* CipherQuest AI Feedback */
+
+.feedback-container {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 30px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 16px;
+    color: #f9fafb;
+}
+
+.feedback-container h2 {
+    margin-bottom: 10px;
+}
+
+.feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 25px 0 35px;
+}
+
+.feedback-form label {
+    font-weight: 600;
+}
+
+.feedback-form select,
+.feedback-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #4b5563;
+    border-radius: 8px;
+    background: #1f2937;
+    color: white;
+}
+
+.rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.rating-options label {
+    cursor: pointer;
+}
+
+.feedback-history-item {
+    margin-top: 15px;
+    padding: 16px;
+    background: #1f2937;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.feedback-history-item small {
+    color: #9ca3af;
+}
+

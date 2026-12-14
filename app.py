@@ -60,6 +60,10 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 init_db()
+from feedback import feedback_bp, init_feedback_db
+
+init_feedback_db()
+app.register_blueprint(feedback_bp)
 from password_recovery import register_password_recovery
 
 register_password_recovery(app)

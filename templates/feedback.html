@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="feedback-container">
+
+    <h2>Share Your Feedback</h2>
+    <p>Help us improve CipherQuest AI!</p>
+
+    <form method="POST" class="feedback-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <label>Rate your experience</label>
+
+        <div class="rating-options">
+            {% for number in range(1, 6) %}
+            <label>
+                <input type="radio"
+                       name="rating"
+                       value="{{ number }}"
+                       required>
+                {{ number }} ★
+            </label>
+            {% endfor %}
+        </div>
+
+        <label for="category">Feedback Category</label>
+
+        <select name="category" id="category" required>
+            <option value="">Select category</option>
+            <option value="suggestion">Suggestion</option>
+            <option value="bug">Report a Bug</option>
+            <option value="general">General Feedback</option>
+        </select>
+
+        <label for="message">Your Feedback</label>
+
+        <textarea
+            id="message"
+            name="message"
+            rows="5"
+            minlength="10"
+            maxlength="1000"
+            required
+            placeholder="Write your feedback here..."></textarea>
+
+        <button type="submit" class="btn primary">
+            Submit Feedback
+        </button>
+
+    </form>
+
+    <h3>My Previous Feedback</h3>
+
+    {% for item in feedback_rows %}
+    <div class="feedback-history-item">
+        <strong>{{ item["rating"] }} / 5 ★</strong>
+        <p>{{ item["category"] }}</p>
+        <p>{{ item["message"] }}</p>
+        <small>{{ item["created_at"] }}</small>
+    </div>
+    {% else %}
+    <p>You haven't submitted any feedback yet.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}
